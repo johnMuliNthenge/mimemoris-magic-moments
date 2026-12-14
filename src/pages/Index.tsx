@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useEffect, useRef, useState } from 'react';
 import { APP_NAME } from '@/config/brand';
+import { LanguageSwitch } from '@/components/growth/LanguageSwitch';
 
 interface PublicPlan {
   id: string;
@@ -69,54 +70,54 @@ export default function Index() {
   }, []);
 
   const importChannels = [
-    { key: 'whatsapp', label: 'WhatsApp', how: 'forward messages to our number' },
-    { key: 'telegram', label: 'Telegram', how: 'send them to our bot' },
+    { key: 'whatsapp', label: 'WhatsApp', how: t('lp_ic1') },
+    { key: 'telegram', label: 'Telegram', how: t('lp_ic2') },
   ];
 
   const captureTypes = [
-    { icon: Camera, label: 'Photos', color: 'hsl(var(--primary))' },
-    { icon: Video, label: 'Videos', color: 'hsl(var(--accent))' },
-    { icon: Mic, label: 'Voice Notes', color: 'hsl(var(--warning))' },
-    { icon: MessageCircle, label: 'Texts', color: 'hsl(var(--collab))' },
+    { icon: Camera, label: t('lp_ct1'), color: 'hsl(var(--primary))' },
+    { icon: Video, label: t('lp_ct2'), color: 'hsl(var(--accent))' },
+    { icon: Mic, label: t('lp_ct3'), color: 'hsl(var(--warning))' },
+    { icon: MessageCircle, label: t('lp_ct4'), color: 'hsl(var(--collab))' },
   ];
 
   const features = [
     {
       icon: BookHeart,
-      title: 'Capture Every Moment',
-      desc: 'Text, photos, voice notes, videos — your memories deserve more than just a screenshot. Record how you truly felt.',
+      title: t('lp_f1t'),
+      desc: t('lp_f1d'),
     },
     {
       icon: Users,
-      title: 'Collaborate in Real-Time',
-      desc: 'Invite friends and family to contribute to shared memories. Build your story together, not alone.',
+      title: t('lp_f2t'),
+      desc: t('lp_f2d'),
     },
     {
       icon: Sparkles,
-      title: 'Moods and Tags',
-      desc: 'Tag each memory with how you felt, then find it again by mood, date or tag. Automatic mood suggestions are on the way.',
+      title: t('lp_f3t'),
+      desc: t('lp_f3d'),
     },
     {
       icon: Calendar,
-      title: 'Relive Any Day',
-      desc: 'Jump back to any date and see exactly what you felt. A personal time machine for your emotions and experiences.',
+      title: t('lp_f4t'),
+      desc: t('lp_f4d'),
     },
     {
       icon: Smartphone,
-      title: 'Save from WhatsApp',
-      desc: 'Link your WhatsApp or Telegram and forward a message, photo or voice note to save it as a memory. Rolling out now.',
+      title: t('lp_f5t'),
+      desc: t('lp_f5d'),
     },
     {
       icon: Lock,
-      title: 'Private by Default',
-      desc: 'Only you can see your memories unless you choose to share them. You can also lock a memory until a future date.',
+      title: t('lp_f6t'),
+      desc: t('lp_f6d'),
     },
   ];
 
   const howItWorks = [
-    { step: '01', title: 'Try It Free', desc: 'Create your account in seconds. Your first 7 days are free, no card needed.', icon: Zap },
-    { step: '02', title: 'Capture Memories', desc: 'Write, record, snap, or import from your favorite apps.', icon: Heart },
-    { step: '03', title: 'Relive & Share', desc: 'Browse your timeline, share with loved ones, or keep them private.', icon: Globe },
+    { step: '01', title: t('lp_s1t'), desc: t('lp_s1d'), icon: Zap },
+    { step: '02', title: t('lp_s2t'), desc: t('lp_s2d'), icon: Heart },
+    { step: '03', title: t('lp_s3t'), desc: t('lp_s3d'), icon: Globe },
   ];
 
   return (
@@ -130,12 +131,13 @@ export default function Index() {
             </div>
             <span className="font-display text-xl font-bold">{t('app_name')}</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <LanguageSwitch />
             <Button asChild variant="ghost" size="sm">
               <Link to="/auth">{t('login')}</Link>
             </Button>
-            <Button asChild size="sm" className="gradient-warm text-primary-foreground shadow-glow">
-              <Link to="/auth?mode=signup">Try Free for 7 Days</Link>
+            <Button asChild size="sm" className="hidden sm:inline-flex gradient-warm text-primary-foreground shadow-glow">
+              <Link to="/auth?mode=signup">{t('lp_nav_try')}</Link>
             </Button>
           </div>
         </div>
@@ -174,7 +176,7 @@ export default function Index() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8"
             >
               <Sparkles className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium text-primary">Free for 7 days, no card needed</span>
+              <span className="text-sm font-medium text-primary">{t('lp_badge')}</span>
             </motion.div>
 
             <motion.h1
@@ -183,10 +185,10 @@ export default function Index() {
               transition={{ delay: 0.2, duration: 0.8, ease: "easeOut" }}
               className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold leading-tight mb-6"
             >
-              Your Life.{' '}
-              <span className="text-gradient">Your Memories.</span>
+              {t('lp_h1a')}{' '}
+              <span className="text-gradient">{t('lp_h1b')}</span>
               <br />
-              <span className="text-muted-foreground text-4xl sm:text-5xl lg:text-6xl">Beautifully Preserved.</span>
+              <span className="text-muted-foreground text-4xl sm:text-5xl lg:text-6xl">{t('lp_h1c')}</span>
             </motion.h1>
 
             <motion.p
@@ -195,8 +197,7 @@ export default function Index() {
               transition={{ delay: 0.4, duration: 0.6 }}
               className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
             >
-              Stop letting precious moments slip away. Save memories as text, voice notes, photos or video,
-              keep them private or share them with family, and look back on any day whenever you like.
+              {t('lp_hero_p')}
             </motion.p>
 
             <motion.div
@@ -207,12 +208,12 @@ export default function Index() {
             >
               <Button asChild size="lg" className="gradient-warm text-primary-foreground text-lg px-10 h-14 shadow-glow rounded-xl">
                 <Link to="/auth?mode=signup" className="flex items-center gap-2">
-                  Start Your Free 7 Days
+                  {t('lp_start')}
                   <ArrowRight className="w-5 h-5" />
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="text-lg px-10 h-14 rounded-xl">
-                <a href="#how-it-works">See How It Works</a>
+                <a href="#how-it-works">{t('lp_how')}</a>
               </Button>
             </motion.div>
 
@@ -254,9 +255,9 @@ export default function Index() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
             {[
-              { title: '7 days free', label: 'Every feature, from the day you sign up' },
-              { title: 'No card needed', label: 'Pick a plan only if you want to keep adding' },
-              { title: 'Your memories stay', label: 'Everything you saved stays yours to view' },
+              { title: t('lp_tr1t'), label: t('lp_tr1d') },
+              { title: t('lp_tr2t'), label: t('lp_tr2d') },
+              { title: t('lp_tr3t'), label: t('lp_tr3d') },
             ].map((item, i) => (
               <motion.div
                 key={item.title}
@@ -285,13 +286,13 @@ export default function Index() {
             custom={0}
             className="text-center mb-16"
           >
-            <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">Features</span>
+            <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">{t('lp_feat_tag')}</span>
             <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4">
-              Everything You Need to<br />
-              <span className="text-gradient">Never Forget Again</span>
+              {t('lp_feat_h1')}<br />
+              <span className="text-gradient">{t('lp_feat_h2')}</span>
             </h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              More than a journal. More than a photo album. {APP_NAME} is one private place for the moments that matter.
+              {t('lp_feat_p', { app: APP_NAME })}
             </p>
           </motion.div>
 
@@ -331,10 +332,10 @@ export default function Index() {
             custom={0}
             className="text-center mb-16"
           >
-            <span className="inline-block px-3 py-1 rounded-full bg-accent/10 text-accent text-sm font-medium mb-4">Simple</span>
+            <span className="inline-block px-3 py-1 rounded-full bg-accent/10 text-accent text-sm font-medium mb-4">{t('lp_simple')}</span>
             <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4">
-              Three Steps to<br />
-              <span className="text-gradient">Preserving Your Story</span>
+              {t('lp_steps_h1')}<br />
+              <span className="text-gradient">{t('lp_steps_h2')}</span>
             </h2>
           </motion.div>
 
@@ -377,18 +378,16 @@ export default function Index() {
               variants={fadeUp}
               custom={0}
             >
-              <span className="inline-block px-3 py-1 rounded-full bg-collab/10 text-collab text-sm font-medium mb-4">Social Import</span>
+              <span className="inline-block px-3 py-1 rounded-full bg-collab/10 text-collab text-sm font-medium mb-4">{t('lp_si_tag')}</span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold mb-6">
-                Your Social Chats,<br />
-                <span className="text-gradient">Automatically Saved</span>
+                {t('lp_si_h1')}<br />
+                <span className="text-gradient">{t('lp_si_h2')}</span>
               </h2>
               <p className="text-muted-foreground mb-6 leading-relaxed">
-                No copy-pasting. No uploading files. Link your account once, then forward a message,
-                photo or voice note to our WhatsApp number or Telegram bot, and it becomes a memory
-                in your timeline.
+                {t('lp_si_p')}
               </p>
               <ul className="space-y-3 mb-8">
-                {importChannels.map((c) => `${c.label}: ${livePlatforms.includes(c.key) ? c.how : 'coming soon'}`).map((item, i) => (
+                {importChannels.map((c) => `${c.label}: ${livePlatforms.includes(c.key) ? c.how : t('lp_soon')}`).map((item, i) => (
                   <motion.li
                     key={item}
                     initial="hidden"
@@ -407,7 +406,7 @@ export default function Index() {
               </ul>
               <Button asChild className="gradient-warm text-primary-foreground shadow-glow rounded-xl">
                 <Link to="/auth?mode=signup" className="flex items-center gap-2">
-                  Try It Now <ArrowRight className="w-4 h-4" />
+                  {t('lp_try_now')} <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>
             </motion.div>
@@ -481,13 +480,12 @@ export default function Index() {
             custom={0}
             className="text-center mb-12"
           >
-            <span className="inline-block px-3 py-1 rounded-full bg-warning/10 text-warning text-sm font-medium mb-4">Pricing</span>
+            <span className="inline-block px-3 py-1 rounded-full bg-warning/10 text-warning text-sm font-medium mb-4">{t('lp_pricing')}</span>
             <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4">
-              Free for 7 days, <span className="text-gradient">then pick a plan</span>
+              {t('lp_price_h1')} <span className="text-gradient">{t('lp_price_h2')}</span>
             </h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Every new account gets 7 free days with no card needed. After that, choose a plan to keep
-              adding memories. Everything you saved during the trial stays yours to view.
+              {t('lp_price_p')}
             </p>
           </motion.div>
 
@@ -509,20 +507,20 @@ export default function Index() {
                         <h3 className="font-display text-xl font-semibold mb-2">{plan.name}</h3>
                         <div className="mb-1">
                           {isTrial ? (
-                            <span className="text-3xl font-bold">Free</span>
+                            <span className="text-3xl font-bold">{t('lp_free')}</span>
                           ) : (
                             <>
                               <span className="text-3xl font-bold">${plan.price_monthly}</span>
-                              <span className="text-muted-foreground text-sm"> / month</span>
+                              <span className="text-muted-foreground text-sm"> {t('lp_per_month')}</span>
                             </>
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground mb-4">
                           {isTrial
-                            ? 'For your first 7 days'
+                            ? t('lp_first7')
                             : plan.price_kes
-                              ? `or KES ${Number(plan.price_kes).toLocaleString()} / month with M-Pesa`
-                              : `${plan.daily_memory_limit} memories per day`}
+                              ? t('lp_kes', { amount: Number(plan.price_kes).toLocaleString() })
+                              : t('lp_per_day', { count: plan.daily_memory_limit })}
                         </p>
                         <ul className="space-y-2 mb-6 flex-1">
                           {plan.features.map((f) => (
@@ -533,7 +531,7 @@ export default function Index() {
                           ))}
                         </ul>
                         <Button asChild variant={isTrial ? 'default' : 'outline'} className={isTrial ? 'gradient-warm text-primary-foreground' : ''}>
-                          <Link to="/auth?mode=signup">{isTrial ? 'Start free trial' : 'Start with 7 free days'}</Link>
+                          <Link to="/auth?mode=signup">{isTrial ? t('lp_start_trial') : t('lp_start_7')}</Link>
                         </Button>
                       </CardContent>
                     </Card>
@@ -561,21 +559,21 @@ export default function Index() {
               <Heart className="w-10 h-10 text-primary-foreground" />
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4">
-              Your Memories Deserve<br />
-              <span className="text-gradient">To Be Remembered</span>
+              {t('lp_cta_h1')}<br />
+              <span className="text-gradient">{t('lp_cta_h2')}</span>
             </h2>
             <p className="text-muted-foreground mb-10 text-lg">
-              Start saving the moments that matter today. Your first 7 days are free.
+              {t('lp_cta_p')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="gradient-warm text-primary-foreground text-lg px-10 h-14 shadow-glow rounded-xl">
                 <Link to="/auth?mode=signup" className="flex items-center gap-2">
-                  Start Your Free 7 Days
+                  {t('lp_start')}
                   <ArrowRight className="w-5 h-5" />
                 </Link>
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground mt-4">No card needed for the trial. After 7 days, pick a plan to keep adding memories.</p>
+            <p className="text-xs text-muted-foreground mt-4">{t('lp_cta_note')}</p>
           </motion.div>
         </div>
       </section>
@@ -591,11 +589,11 @@ export default function Index() {
               <span className="font-display font-bold">{t('app_name')}</span>
             </div>
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} {t('app_name')}. All rights reserved.
+              © {new Date().getFullYear()} {t('app_name')}. {t('lp_rights')}
             </p>
             <div className="flex gap-6">
-              <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Login</Link>
-              <Link to="/auth?mode=signup" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Sign Up</Link>
+              <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('login')}</Link>
+              <Link to="/auth?mode=signup" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t('lp_signup')}</Link>
             </div>
           </div>
         </div>
