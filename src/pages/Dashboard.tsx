@@ -21,6 +21,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { MemoryQuery } from '@/components/memory/MemoryQuery';
 import { SubscriptionStatusCard } from '@/components/dashboard/SubscriptionStatusCard';
 import { InviteCard } from '@/components/growth/InviteCard';
+import { FirstWeekPromptCard } from '@/components/growth/FirstWeekPromptCard';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 
@@ -236,6 +237,9 @@ export default function Dashboard() {
             </motion.div>
           ))}
         </div>
+
+        {/* First-week memory idea */}
+        <FirstWeekPromptCard savedToday={memories.some((m) => new Date(m.created_at).toDateString() === new Date().toDateString())} />
 
         {/* Subscription Status Card */}
         <SubscriptionStatusCard />

@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { APP_NAME } from '@/config/brand';
+import { growthStrings } from './i18n-growth';
 
 const timelockKeys = {
   en: {
@@ -1777,9 +1778,20 @@ i18n
       escapeValue: false,
     },
     detection: {
-      order: ['navigator', 'localStorage', 'htmlTag'],
+      // A language the person picked wins over the browser's language.
+      order: ['querystring', 'localStorage', 'navigator', 'htmlTag'],
+      lookupQuerystring: 'lang',
       caches: ['localStorage'],
     },
   });
+
+i18n.addResourceBundle('en', 'translation', growthStrings.en, true, false);
+i18n.addResourceBundle('sw', 'translation', growthStrings.sw, true, false);
+
+const setHtmlLang = (lng: string) => {
+  if (typeof document !== 'undefined') document.documentElement.lang = (lng || 'en').slice(0, 2);
+};
+setHtmlLang(i18n.language);
+i18n.on('languageChanged', setHtmlLang);
 
 export default i18n;

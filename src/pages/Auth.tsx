@@ -21,6 +21,7 @@ import { z } from 'zod';
 import { validateSafeInput } from '@/lib/security';
 import { APP_NAME } from '@/config/brand';
 import { setReferralCode } from '@/lib/attribution';
+import { LanguageSwitch } from '@/components/growth/LanguageSwitch';
 
 const signUpSchema = z.object({
   fullName: z.string().min(2, 'Name must be at least 2 characters').max(100),
@@ -258,7 +259,8 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-background flex flex-col lg:flex-row relative">
+      <LanguageSwitch className="absolute top-4 right-4 z-10" />
       {/* Left Panel - Branding */}
       <div className="lg:w-1/2 gradient-warm p-8 lg:p-16 flex flex-col justify-center">
         <motion.div
