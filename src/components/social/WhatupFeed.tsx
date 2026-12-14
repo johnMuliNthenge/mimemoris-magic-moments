@@ -186,7 +186,7 @@ export function WhatupFeed() {
   };
 
   const handleShare = async (post: any) => {
-    const shareUrl = `https://mimemora.lovable.app/friends`;
+    const shareUrl = `${window.location.origin}/friends`;
     const shareText = post.caption || 'Check out this Trending video on Mimemora!';
 
     if (navigator.share) {

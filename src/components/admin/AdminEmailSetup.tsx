@@ -43,7 +43,7 @@ export function AdminEmailSetup() {
     username: '',
     password: '',
     senderEmail: '',
-    senderName: 'Mimemoris',
+    senderName: 'Mimemora',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -154,7 +154,7 @@ export function AdminEmailSetup() {
         username: '',
         password: '',
         senderEmail: '',
-        senderName: 'Mimemoris',
+        senderName: 'Mimemora',
       });
       
       toast({
@@ -338,7 +338,7 @@ export function AdminEmailSetup() {
                   <Label htmlFor="senderName">Sender Name</Label>
                   <Input
                     id="senderName"
-                    placeholder="Mimemoris"
+                    placeholder="Mimemora"
                     value={formData.senderName}
                     onChange={(e) => setFormData({ ...formData, senderName: e.target.value })}
                   />

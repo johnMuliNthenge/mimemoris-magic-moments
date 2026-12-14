@@ -60,7 +60,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <span className="font-display text-lg font-bold text-foreground">
                   Admin Panel
                 </span>
-                <p className="text-xs text-muted-foreground">Mimemoris</p>
+                <p className="text-xs text-muted-foreground">Mimemora</p>
               </div>
             </Link>
           </div>

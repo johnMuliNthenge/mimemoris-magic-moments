@@ -41,15 +41,42 @@ serve(async (req) => {
     logStep("Safaricom verification result", { verifiedStatus });
 
     // Use verified status instead of trusting callback directly
-    const status = verifiedStatus === "completed" ? "completed" : "failed";
+    let status = verifiedStatus === "completed" ? "completed" : "failed";
+    let resultDesc = ResultDesc;
 
-    // Extract receipt number from callback metadata if successful
+    // Extract receipt number and amount paid from callback metadata
     let mpesaReceiptNumber = null;
-    if (status === "completed" && stkCallback.CallbackMetadata?.Item) {
+    let paidAmount: number | null = null;
+    if (stkCallback.CallbackMetadata?.Item) {
       const items = stkCallback.CallbackMetadata.Item;
       const receiptItem = items.find((i: any) => i.Name === "MpesaReceiptNumber");
+      const amountItem = items.find((i: any) => i.Name === "Amount");
       mpesaReceiptNumber = receiptItem?.Value || null;
-      logStep("Receipt number", { mpesaReceiptNumber });
+      paidAmount = amountItem?.Value != null ? Number(amountItem.Value) : null;
+      logStep("Callback metadata", { mpesaReceiptNumber, paidAmount });
+    }
+
+    // Look up what we asked the customer to pay
+    const { data: pending } = await supabase
+      .from("mpesa_transactions")
+      .select("id, amount, status")
+      .eq("checkout_request_id", CheckoutRequestID)
+      .maybeSingle();
+
+    if (!pending) {
+      logStep("No matching transaction, ignoring", { CheckoutRequestID });
+      return new Response(JSON.stringify({ ResultCode: 0, ResultDesc: "Accepted" }));
+    }
+    if (pending.status === "completed") {
+      logStep("Transaction already completed, ignoring repeat callback");
+      return new Response(JSON.stringify({ ResultCode: 0, ResultDesc: "Accepted" }));
+    }
+
+    // The plan only activates when the full expected amount was paid
+    if (status === "completed" && (paidAmount === null || paidAmount < Number(pending.amount))) {
+      logStep("Amount mismatch, not activating", { expected: pending.amount, paidAmount });
+      status = "failed";
+      resultDesc = `Amount paid (${paidAmount ?? "unknown"}) is less than expected (${pending.amount})`;
     }
 
     // Update the transaction
@@ -58,10 +85,11 @@ serve(async (req) => {
       .update({
         status,
         result_code: String(ResultCode),
-        result_desc: ResultDesc,
+        result_desc: resultDesc,
         mpesa_receipt_number: mpesaReceiptNumber,
+        paid_amount: paidAmount,
       })
-      .eq("checkout_request_id", CheckoutRequestID)
+      .eq("id", pending.id)
       .select("*, plan:subscription_plans(*)")
       .single();
 
@@ -91,6 +119,7 @@ serve(async (req) => {
             current_period_start: new Date().toISOString(),
             current_period_end: periodEnd.toISOString(),
             memories_used_today: 0,
+            payment_provider: "mpesa",
           })
           .eq("id", existingSub.id);
         logStep("Subscription updated");
@@ -102,8 +131,34 @@ serve(async (req) => {
           current_period_start: new Date().toISOString(),
           current_period_end: periodEnd.toISOString(),
           memories_used_today: 0,
+          payment_provider: "mpesa",
         });
         logStep("Subscription created");
+      }
+
+      // Record the coupon use, now that the discounted payment went through
+      if (transaction.coupon_id) {
+        const { data: coupon } = await supabase
+          .from("coupons")
+          .select("id, discount_percentage, times_used")
+          .eq("id", transaction.coupon_id)
+          .maybeSingle();
+        if (coupon) {
+          await supabase.from("coupon_redemptions").insert({
+            coupon_id: coupon.id,
+            user_id: transaction.user_id,
+            plan_id: transaction.plan_id,
+            discount_percentage: coupon.discount_percentage,
+            original_price: transaction.plan?.price_kes ?? transaction.amount,
+            discounted_price: transaction.amount,
+            payment_method: "mpesa",
+          });
+          await supabase
+            .from("coupons")
+            .update({ times_used: coupon.times_used + 1, updated_at: new Date().toISOString() })
+            .eq("id", coupon.id);
+          logStep("Coupon redemption recorded", { couponId: coupon.id });
+        }
       }
     }
 

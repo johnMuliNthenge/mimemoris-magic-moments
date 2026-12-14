@@ -368,7 +368,7 @@ const notificationKeys = {
     import_history: "Import History",
     import_no_history: "No import history",
     import_no_history_desc: "Messages you send to connected platforms will appear here.",
-    install_app: "Install Mimemoris",
+    install_app: "Install Mimemora",
     install_app_desc: "Add to your home screen for offline access and a native app experience.",
     install: "Install",
     not_now: "Not now",
@@ -479,7 +479,7 @@ const notificationKeys = {
     import_history: "Historique d'importation",
     import_no_history: "Aucun historique d'importation",
     import_no_history_desc: "Les messages envoyés aux plateformes connectées apparaîtront ici.",
-    install_app: "Installer Mimemoris",
+    install_app: "Installer Mimemora",
     install_app_desc: "Ajoutez à votre écran d'accueil pour un accès hors ligne.",
     install: "Installer",
     not_now: "Pas maintenant",
@@ -581,7 +581,7 @@ const notificationKeys = {
     import_history: "Historial de importación",
     import_no_history: "Sin historial de importación",
     import_no_history_desc: "Los mensajes enviados a plataformas conectadas aparecerán aquí.",
-    install_app: "Instalar Mimemoris",
+    install_app: "Instalar Mimemora",
     install_app_desc: "Añade a tu pantalla de inicio para acceso sin conexión.",
     install: "Instalar",
     not_now: "Ahora no",
@@ -683,7 +683,7 @@ const notificationKeys = {
     import_history: "Cronologia importazioni",
     import_no_history: "Nessuna cronologia importazioni",
     import_no_history_desc: "I messaggi inviati alle piattaforme connesse appariranno qui.",
-    install_app: "Installa Mimemoris",
+    install_app: "Installa Mimemora",
     install_app_desc: "Aggiungi alla schermata home per l'accesso offline.",
     install: "Installa",
     not_now: "Non ora",
@@ -785,7 +785,7 @@ const notificationKeys = {
     import_history: "Historia ya uagizaji",
     import_no_history: "Hakuna historia ya uagizaji",
     import_no_history_desc: "Ujumbe unaotumwa kwa majukwaa yaliyounganishwa utaonekana hapa.",
-    install_app: "Sakinisha Mimemoris",
+    install_app: "Sakinisha Mimemora",
     install_app_desc: "Ongeza kwenye skrini yako ya nyumbani kwa ufikiaji nje ya mtandao.",
     install: "Sakinisha",
     not_now: "Si sasa",
@@ -887,7 +887,7 @@ const notificationKeys = {
     import_history: "导入历史",
     import_no_history: "没有导入历史",
     import_no_history_desc: "发送到已连接平台的消息将显示在这里。",
-    install_app: "安装 Mimemoris",
+    install_app: "安装 Mimemora",
     install_app_desc: "添加到主屏幕以获得离线访问和原生体验。",
     install: "安装",
     not_now: "暂不",
@@ -954,7 +954,7 @@ const resources = {
   en: {
     translation: {
       // General
-      app_name: "Mimemoris",
+      app_name: "Mimemora",
       app_tagline: "Capture your memories, relive your moments",
       loading: "Loading...",
       save: "Save",
@@ -1101,7 +1101,7 @@ const resources = {
   },
   fr: {
     translation: {
-      app_name: "Mimemoris",
+      app_name: "Mimemora",
       app_tagline: "Capturez vos souvenirs, revivez vos moments",
       loading: "Chargement...",
       save: "Enregistrer",
@@ -1234,7 +1234,7 @@ const resources = {
   },
   es: {
     translation: {
-      app_name: "Mimemoris",
+      app_name: "Mimemora",
       app_tagline: "Captura tus recuerdos, revive tus momentos",
       loading: "Cargando...",
       save: "Guardar",
@@ -1367,7 +1367,7 @@ const resources = {
   },
   it: {
     translation: {
-      app_name: "Mimemoris",
+      app_name: "Mimemora",
       app_tagline: "Cattura i tuoi ricordi, rivivi i tuoi momenti",
       loading: "Caricamento...",
       save: "Salva",
@@ -1500,7 +1500,7 @@ const resources = {
   },
   sw: {
     translation: {
-      app_name: "Mimemoris",
+      app_name: "Mimemora",
       app_tagline: "Nakili kumbukumbu zako, ishi tena wakati wako",
       loading: "Inapakia...",
       save: "Hifadhi",
@@ -1633,7 +1633,7 @@ const resources = {
   },
   zh: {
     translation: {
-      app_name: "Mimemoris",
+      app_name: "Mimemora",
       app_tagline: "捕捉你的记忆，重温你的时刻",
       loading: "加载中...",
       save: "保存",

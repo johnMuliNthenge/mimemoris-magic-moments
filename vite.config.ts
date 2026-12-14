@@ -17,9 +17,9 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "robots.txt"],
       manifest: {
-        name: "Mimemora - Memory Keeper",
+        name: "Mimemora - Keep your family memories",
         short_name: "Mimemora",
-        description: "Capture, preserve, and relive your most precious memories",
+        description: "Save your memories from WhatsApp, voice notes and photos, and relive them any time.",
         theme_color: "#e8623a",
         background_color: "#fdf8f5",
         display: "standalone",

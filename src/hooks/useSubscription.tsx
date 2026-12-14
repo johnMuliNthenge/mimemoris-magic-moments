@@ -4,9 +4,10 @@ import { useAuth } from './useAuth';
 
 export interface SubscriptionPlan {
   id: string;
-  tier: 'basic' | 'standard' | 'premium';
+  tier: 'free' | 'basic' | 'standard' | 'premium';
   name: string;
   price_monthly: number;
+  price_kes?: number | null;
   daily_memory_limit: number;
   languages_limited: boolean;
   features: string[];
@@ -24,6 +25,7 @@ interface UserSubscription {
   current_period_end: string | null;
   memories_used_today: number;
   last_memory_date: string;
+  payment_provider?: string | null;
   plan: SubscriptionPlan;
 }
 
@@ -97,14 +99,34 @@ export function useSubscription() {
     setLoading(false);
   };
 
-  const canCreateMemory = () => {
-    if (!subscription) return false;
-    return subscription.memories_used_today < subscription.plan.daily_memory_limit;
+  // A plan counts while it is active and its end date (if any) is in the future.
+  const isPlanActive = () => {
+    if (!subscription || subscription.status !== 'active') return false;
+    if (!subscription.current_period_end) return true;
+    return new Date(subscription.current_period_end).getTime() > Date.now();
   };
 
+  const isOnTrial = () => subscription?.plan?.tier === 'free';
+
+  const trialDaysLeft = () => {
+    if (!isOnTrial() || !subscription?.current_period_end) return 0;
+    const ms = new Date(subscription.current_period_end).getTime() - Date.now();
+    return Math.max(0, Math.ceil(ms / (24 * 60 * 60 * 1000)));
+  };
+
+  // Why the user can't add a memory right now, if they can't
+  const blockReason = (): 'no_plan' | 'trial_ended' | 'plan_ended' | 'daily_limit' | null => {
+    if (!subscription) return 'no_plan';
+    if (!isPlanActive()) return isOnTrial() ? 'trial_ended' : 'plan_ended';
+    if (subscription.memories_used_today >= subscription.plan.daily_memory_limit) return 'daily_limit';
+    return null;
+  };
+
+  const canCreateMemory = () => blockReason() === null;
+
   const remainingMemories = () => {
-    if (!subscription) return 0;
-    return subscription.plan.daily_memory_limit - subscription.memories_used_today;
+    if (!subscription || !isPlanActive()) return 0;
+    return Math.max(0, subscription.plan.daily_memory_limit - subscription.memories_used_today);
   };
 
   return {
@@ -113,6 +135,10 @@ export function useSubscription() {
     loading,
     canCreateMemory,
     remainingMemories,
+    blockReason,
+    isPlanActive,
+    isOnTrial,
+    trialDaysLeft,
     refetch: fetchSubscription,
   };
 }

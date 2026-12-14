@@ -49,7 +49,7 @@ export default function CreateMemory() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { subscription, canCreateMemory, remainingMemories, refetch } = useSubscription();
+  const { subscription, canCreateMemory, remainingMemories, blockReason, isOnTrial, trialDaysLeft, refetch } = useSubscription();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -208,11 +208,27 @@ export default function CreateMemory() {
     e.preventDefault();
     
     if (!canCreateMemory()) {
-      toast({
-        variant: 'destructive',
-        title: 'Memory Limit Reached',
-        description: 'Please upgrade your plan to create more memories.',
-      });
+      const reason = blockReason();
+      const messages: Record<string, { title: string; description: string }> = {
+        trial_ended: {
+          title: 'Your 7-day free trial has ended',
+          description: 'Pick a plan to keep adding memories. Everything you saved is still here.',
+        },
+        plan_ended: {
+          title: 'Your plan has ended',
+          description: 'Renew your plan to keep adding memories. Everything you saved is still here.',
+        },
+        daily_limit: {
+          title: 'Daily limit reached',
+          description: 'You can add more tomorrow, or move to a bigger plan.',
+        },
+        no_plan: {
+          title: 'No plan yet',
+          description: 'Pick a plan to start adding memories.',
+        },
+      };
+      const msg = messages[reason ?? 'no_plan'];
+      toast({ variant: 'destructive', title: msg.title, description: msg.description });
       navigate('/subscription');
       return;
     }
@@ -333,7 +349,9 @@ export default function CreateMemory() {
             <div>
               <h1 className="font-display text-2xl font-bold">{t('create_memory')}</h1>
               <p className="text-sm text-muted-foreground">
-                {remainingMemories()} memories remaining today
+                {blockReason() === 'trial_ended'
+                  ? 'Your free trial has ended. Pick a plan to keep adding memories.'
+                  : `${remainingMemories()} memories remaining today${isOnTrial() ? ` · ${trialDaysLeft()} free ${trialDaysLeft() === 1 ? 'day' : 'days'} left` : ''}`}
               </p>
             </div>
           </div>

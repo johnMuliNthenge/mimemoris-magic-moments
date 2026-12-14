@@ -234,9 +234,9 @@ export default function AuthPage() {
 
         toast({
           title: 'Account Created!',
-          description: 'Welcome to Mimemoris! Please select a subscription plan.',
+          description: 'Welcome to Mimemora! Your 7-day free trial has started. Save your first memory.',
         });
-        navigate('/subscription');
+        navigate('/memories/new');
       }
     } catch (error) {
       toast({
