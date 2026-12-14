@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
+import { APP_NAME } from '@/config/brand';
 
 interface PlatformInfo {
   platform: string;
@@ -232,7 +233,7 @@ export function SocialImportSettings() {
                           size="sm"
                           onClick={() =>
                             window.open(
-                              `https://wa.me/${platform.contact_identifier?.replace(/[^0-9]/g, '')}?text=Hi%20Mimemora!`,
+                              `https://wa.me/${platform.contact_identifier?.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi ${APP_NAME}!`)}`,
                               '_blank'
                             )
                           }

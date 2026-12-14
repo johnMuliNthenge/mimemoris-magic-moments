@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
+import { BRAND } from "./src/config/brand";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -13,12 +14,21 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     mode === "development" && componentTagger(),
+    {
+      // Fill the brand name and site address into index.html from src/config/brand.ts
+      name: "brand-html",
+      transformIndexHtml: {
+        order: "pre" as const,
+        handler: (html: string) =>
+          html.replace(/__APP_NAME__/g, BRAND.name).replace(/__SITE_URL__/g, BRAND.siteUrl),
+      },
+    },
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "robots.txt"],
       manifest: {
-        name: "Mimemora - Keep your family memories",
-        short_name: "Mimemora",
+        name: `${BRAND.name} - Keep your family memories`,
+        short_name: BRAND.name,
         description: "Save your memories from WhatsApp, voice notes and photos, and relive them any time.",
         theme_color: "#e8623a",
         background_color: "#fdf8f5",

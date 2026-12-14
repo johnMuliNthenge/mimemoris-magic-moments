@@ -309,7 +309,12 @@ export default function CreateMemory() {
       });
 
       refetch();
-      navigate('/memories');
+      // After someone's first memory, ask them to bring family in.
+      const { count } = await supabase
+        .from('memories')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user!.id);
+      navigate(count === 1 ? '/dashboard?invite=first' : '/memories');
     } catch (error: any) {
       // The server refuses new memories when the plan has ended or today's limit is used up
       const quotaMsg: string | undefined = error?.message;

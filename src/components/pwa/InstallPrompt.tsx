@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Download, X, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { APP_NAME } from '@/config/brand';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -62,7 +63,7 @@ export function InstallPrompt() {
                 <Smartphone className="w-6 h-6 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-sm">Install Mimemora</h3>
+                <h3 className="font-semibold text-sm">Install {APP_NAME}</h3>
                 <p className="text-xs text-muted-foreground mt-1">
                   Add to your home screen for offline access and a native app experience.
                 </p>

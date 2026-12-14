@@ -34,6 +34,8 @@ import Analytics from "./pages/Analytics";
 import FutureMessages from "./pages/FutureMessages";
 import Notifications from "./pages/Notifications";
 import ResetPassword from "./pages/ResetPassword";
+import Invite from "./pages/Invite";
+import AdminGrowth from "./pages/AdminGrowth";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 
 const queryClient = new QueryClient();
@@ -50,6 +52,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/i/:code" element={<Invite />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/memories" element={<ProtectedRoute><Memories /></ProtectedRoute>} />
@@ -68,6 +71,7 @@ const App = () => (
             <Route path="/admin" element={<ProtectedRoute requireAdmin><Admin /></ProtectedRoute>} />
             <Route path="/admin/users" element={<ProtectedRoute requireAdmin><AdminUsers /></ProtectedRoute>} />
             <Route path="/admin/plans" element={<ProtectedRoute requireAdmin><AdminPlans /></ProtectedRoute>} />
+            <Route path="/admin/growth" element={<ProtectedRoute requireAdmin><AdminGrowth /></ProtectedRoute>} />
             <Route path="/admin/settings" element={<ProtectedRoute requireAdmin><AdminSettings /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>

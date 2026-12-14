@@ -1420,6 +1420,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_growth_stats: { Args: { _days?: number }; Returns: Json }
+      get_invite_info: { Args: { _code: string }; Returns: Json }
+      my_referral_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       create_social_link_token: { Args: { _platform: string }; Returns: string }
       create_system_notification: {
         Args: {

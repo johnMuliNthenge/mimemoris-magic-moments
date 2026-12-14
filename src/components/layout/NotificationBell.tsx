@@ -26,6 +26,10 @@ export function NotificationBell() {
     // Navigate to the relevant section based on type
     if (notification.type === 'trending_mention' || notification.type === 'whatup_mention') {
       navigate('/friends');
+    } else if (notification.type === 'memory_prompt') {
+      navigate('/memories/new');
+    } else if (notification.type === 'referral_reward') {
+      navigate('/subscription');
     }
     setOpen(false);
   };
@@ -45,6 +49,10 @@ export function NotificationBell() {
         return '❤️';
       case 'trending_comment':
         return '💬';
+      case 'memory_prompt':
+        return '📝';
+      case 'referral_reward':
+        return '🎁';
       default:
         return '🔔';
     }

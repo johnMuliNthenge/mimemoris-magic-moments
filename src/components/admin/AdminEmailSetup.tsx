@@ -19,6 +19,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { smtpConfigSchema } from '@/lib/security';
+import { APP_NAME } from '@/config/brand';
 
 interface EmailConfig {
   id?: string;
@@ -43,7 +44,7 @@ export function AdminEmailSetup() {
     username: '',
     password: '',
     senderEmail: '',
-    senderName: 'Mimemora',
+    senderName: APP_NAME,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -154,7 +155,7 @@ export function AdminEmailSetup() {
         username: '',
         password: '',
         senderEmail: '',
-        senderName: 'Mimemora',
+        senderName: APP_NAME,
       });
       
       toast({
@@ -338,7 +339,7 @@ export function AdminEmailSetup() {
                   <Label htmlFor="senderName">Sender Name</Label>
                   <Input
                     id="senderName"
-                    placeholder="Mimemora"
+                    placeholder={APP_NAME}
                     value={formData.senderName}
                     onChange={(e) => setFormData({ ...formData, senderName: e.target.value })}
                   />

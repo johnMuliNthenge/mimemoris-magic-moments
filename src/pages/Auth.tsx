@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { BookHeart, Mail, Lock, User, Loader2, Eye, EyeOff, Phone, Globe, Users } from 'lucide-react';
@@ -19,6 +19,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
 import { validateSafeInput } from '@/lib/security';
+import { APP_NAME } from '@/config/brand';
+import { setReferralCode } from '@/lib/attribution';
 
 const signUpSchema = z.object({
   fullName: z.string().min(2, 'Name must be at least 2 characters').max(100),
@@ -98,7 +100,13 @@ export default function AuthPage() {
   const { toast } = useToast();
   const { signUp, signIn, user } = useAuth();
   
-  const [isLogin, setIsLogin] = useState(true);
+  const [searchParams] = useSearchParams();
+  const refParam = searchParams.get('ref');
+  const [isLogin, setIsLogin] = useState(() => searchParams.get('mode') !== 'signup' && !refParam);
+
+  useEffect(() => {
+    if (refParam) setReferralCode(refParam);
+  }, [refParam]);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -234,7 +242,7 @@ export default function AuthPage() {
 
         toast({
           title: 'Account Created!',
-          description: 'Welcome to Mimemora! Your 7-day free trial has started. Save your first memory.',
+          description: `Welcome to ${APP_NAME}! Your free trial has started. Save your first memory.`,
         });
         navigate('/memories/new');
       }

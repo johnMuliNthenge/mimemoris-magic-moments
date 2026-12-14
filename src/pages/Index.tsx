@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useEffect, useRef, useState } from 'react';
+import { APP_NAME } from '@/config/brand';
 
 interface PublicPlan {
   id: string;
@@ -134,7 +135,7 @@ export default function Index() {
               <Link to="/auth">{t('login')}</Link>
             </Button>
             <Button asChild size="sm" className="gradient-warm text-primary-foreground shadow-glow">
-              <Link to="/auth">Try Free for 7 Days</Link>
+              <Link to="/auth?mode=signup">Try Free for 7 Days</Link>
             </Button>
           </div>
         </div>
@@ -205,7 +206,7 @@ export default function Index() {
               className="flex flex-col sm:flex-row gap-4 justify-center mb-12"
             >
               <Button asChild size="lg" className="gradient-warm text-primary-foreground text-lg px-10 h-14 shadow-glow rounded-xl">
-                <Link to="/auth" className="flex items-center gap-2">
+                <Link to="/auth?mode=signup" className="flex items-center gap-2">
                   Start Your Free 7 Days
                   <ArrowRight className="w-5 h-5" />
                 </Link>
@@ -290,7 +291,7 @@ export default function Index() {
               <span className="text-gradient">Never Forget Again</span>
             </h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              More than a journal. More than a photo album. Mimemora is one private place for the moments that matter.
+              More than a journal. More than a photo album. {APP_NAME} is one private place for the moments that matter.
             </p>
           </motion.div>
 
@@ -405,7 +406,7 @@ export default function Index() {
                 ))}
               </ul>
               <Button asChild className="gradient-warm text-primary-foreground shadow-glow rounded-xl">
-                <Link to="/auth" className="flex items-center gap-2">
+                <Link to="/auth?mode=signup" className="flex items-center gap-2">
                   Try It Now <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>
@@ -532,7 +533,7 @@ export default function Index() {
                           ))}
                         </ul>
                         <Button asChild variant={isTrial ? 'default' : 'outline'} className={isTrial ? 'gradient-warm text-primary-foreground' : ''}>
-                          <Link to="/auth">{isTrial ? 'Start free trial' : 'Start with 7 free days'}</Link>
+                          <Link to="/auth?mode=signup">{isTrial ? 'Start free trial' : 'Start with 7 free days'}</Link>
                         </Button>
                       </CardContent>
                     </Card>
@@ -568,7 +569,7 @@ export default function Index() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="gradient-warm text-primary-foreground text-lg px-10 h-14 shadow-glow rounded-xl">
-                <Link to="/auth" className="flex items-center gap-2">
+                <Link to="/auth?mode=signup" className="flex items-center gap-2">
                   Start Your Free 7 Days
                   <ArrowRight className="w-5 h-5" />
                 </Link>
@@ -594,7 +595,7 @@ export default function Index() {
             </p>
             <div className="flex gap-6">
               <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Login</Link>
-              <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Sign Up</Link>
+              <Link to="/auth?mode=signup" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Sign Up</Link>
             </div>
           </div>
         </div>

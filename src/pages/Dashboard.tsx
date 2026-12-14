@@ -20,6 +20,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { MemoryQuery } from '@/components/memory/MemoryQuery';
 import { SubscriptionStatusCard } from '@/components/dashboard/SubscriptionStatusCard';
+import { InviteCard } from '@/components/growth/InviteCard';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 
@@ -238,6 +239,9 @@ export default function Dashboard() {
 
         {/* Subscription Status Card */}
         <SubscriptionStatusCard />
+
+        {/* Invite family */}
+        <InviteCard />
 
         {/* Daily Memory Usage Progress */}
         {subscription && (
