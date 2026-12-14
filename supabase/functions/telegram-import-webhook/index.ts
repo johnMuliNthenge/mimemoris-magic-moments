@@ -204,7 +204,7 @@ serve(async (req) => {
     // Check subscription & plan
     const { data: userSubRow } = await supabaseClient
       .from("user_subscriptions")
-      .select("id, plan_id, memories_used_today, current_period_end")
+      .select("id, plan_id, memories_used_today, last_memory_date, current_period_end")
       .eq("user_id", userId)
       .eq("status", "active")
       .maybeSingle();
@@ -247,7 +247,7 @@ serve(async (req) => {
       .eq("id", userSub.plan_id)
       .single();
 
-    if (planInfo && (userSub.memories_used_today || 0) >= planInfo.daily_memory_limit) {
+    if (planInfo && (userSub.last_memory_date === new Date().toISOString().split("T")[0] ? (userSub.memories_used_today || 0) : 0) >= planInfo.daily_memory_limit) {
       await sendReply(chatId, "⚠️ Daily memory limit reached. Try again tomorrow or upgrade your plan.", message.message_id);
       await supabaseClient.from("social_import_logs").insert({
         user_id: userId, platform: "telegram", source_message_id: msgIdStr,
@@ -405,10 +405,6 @@ serve(async (req) => {
       source_message_id: msgIdStr, status: "completed",
     });
 
-    // Increment usage
-    await supabaseClient.rpc("increment_memory_usage", {
-      _subscription_id: userSub.id,
-    });
 
     // Notification
     await supabaseClient.rpc("create_system_notification", {

@@ -299,11 +299,7 @@ export default function CreateMemory() {
       const { error } = await supabase.from('memories').insert(insertData);
 
       if (error) throw error;
-
-      // Update memories used count using secure RPC
-      if (subscription) {
-        await supabase.rpc('increment_memory_usage', { _subscription_id: subscription.id });
-      }
+      // The server counts the memory against today's limit when it is saved.
 
       toast({
         title: 'Memory Saved! ' + (finalEmoji || '✨'),
@@ -315,6 +311,19 @@ export default function CreateMemory() {
       refetch();
       navigate('/memories');
     } catch (error: any) {
+      // The server refuses new memories when the plan has ended or today's limit is used up
+      const quotaMsg: string | undefined = error?.message;
+      if (quotaMsg && /MEMORY_(PLAN_INACTIVE|DAILY_LIMIT)/.test(quotaMsg)) {
+        const planEnded = quotaMsg.includes('MEMORY_PLAN_INACTIVE');
+        toast({
+          variant: 'destructive',
+          title: planEnded ? 'Your free days are over' : 'Daily limit reached',
+          description: quotaMsg.replace(/^.*MEMORY_(PLAN_INACTIVE|DAILY_LIMIT):\s*/, ''),
+        });
+        refetch();
+        if (planEnded) navigate('/subscription');
+        return;
+      }
       // If network error, save offline as fallback
       if (!navigator.onLine || error.message?.includes('network') || error.message?.includes('fetch')) {
         await saveMemoryOffline();
