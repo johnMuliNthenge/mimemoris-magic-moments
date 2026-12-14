@@ -60,6 +60,26 @@ serve(async (req) => {
   );
 
   try {
+    // Only accept updates that carry our secret token, which is set when the
+    // webhook is registered with Telegram (setWebhook secret_token).
+    const { data: secretConfig } = await supabaseClient
+      .from("social_import_config")
+      .select("config")
+      .eq("platform", "telegram")
+      .single();
+    const webhookSecret: string = secretConfig?.config?.webhook_secret || "";
+    const sentSecret = req.headers.get("x-telegram-bot-api-secret-token") || "";
+    if (!webhookSecret || sentSecret.length !== webhookSecret.length) {
+      logStep("Rejected: missing or wrong secret token");
+      return new Response("Forbidden", { status: 403 });
+    }
+    let diff = 0;
+    for (let i = 0; i < webhookSecret.length; i++) diff |= webhookSecret.charCodeAt(i) ^ sentSecret.charCodeAt(i);
+    if (diff !== 0) {
+      logStep("Rejected: wrong secret token");
+      return new Response("Forbidden", { status: 403 });
+    }
+
     const body = await req.json();
     logStep("Received update", { update_id: body.update_id });
 
@@ -116,17 +136,17 @@ serve(async (req) => {
             })
             .eq("platform", "telegram");
 
-          await sendReply(chatId, "✅ Account linked successfully!\n\nYou can now send me:\n• 📝 Text messages\n• 📷 Photos\n• 🎥 Videos\n• 🎤 Voice notes\n\nEach one will be saved as a memory in Mimemoris!");
+          await sendReply(chatId, "✅ Account linked successfully!\n\nYou can now send me:\n• 📝 Text messages\n• 📷 Photos\n• 🎥 Videos\n• 🎤 Voice notes\n\nEach one will be saved as a memory in Mimemora!");
           logStep("Account linked", { chatId, userId: redeemedUserId });
         } else {
-          await sendReply(chatId, "❌ Invalid or expired link code. Please go to Mimemoris Settings → Social Import and generate a fresh link.");
+          await sendReply(chatId, "❌ Invalid or expired link code. Please go to Mimemora Settings → Social Import and generate a fresh link.");
         }
         return new Response(JSON.stringify({ status: "ok" }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
         });
       }
 
-      await sendReply(chatId, "👋 Welcome to Mimemoris!\n\nTo link your account, go to Settings → Social Import in the Mimemoris app and click 'Link Telegram Account'.");
+      await sendReply(chatId, "👋 Welcome to Mimemora!\n\nTo link your account, go to Settings → Social Import in the Mimemora app and click 'Link Telegram Account'.");
       return new Response(JSON.stringify({ status: "ok" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
       });
@@ -134,7 +154,7 @@ serve(async (req) => {
 
     // Handle /help command
     if (text === "/help") {
-      await sendReply(chatId, "📚 *Mimemoris Bot Help*\n\nSend me any of the following to save as a memory:\n• Text messages\n• Photos (with optional caption)\n• Videos (with optional caption)\n• Voice notes\n• Audio files\n\nCommands:\n/start - Link your account\n/help - Show this help\n/status - Check link status");
+      await sendReply(chatId, "📚 *Mimemora Bot Help*\n\nSend me any of the following to save as a memory:\n• Text messages\n• Photos (with optional caption)\n• Videos (with optional caption)\n• Voice notes\n• Audio files\n\nCommands:\n/start - Link your account\n/help - Show this help\n/status - Check link status");
       return new Response(JSON.stringify({ status: "ok" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
       });
@@ -158,7 +178,7 @@ serve(async (req) => {
 
     if (!userId) {
       logStep("No linked user", { chatId });
-      await sendReply(chatId, "⚠️ Your Telegram is not linked to Mimemoris. Go to Settings → Social Import to link it.");
+      await sendReply(chatId, "⚠️ Your Telegram is not linked to Mimemora. Go to Settings → Social Import to link it.");
       return new Response(JSON.stringify({ status: "not linked" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200,
       });
@@ -182,12 +202,14 @@ serve(async (req) => {
     }
 
     // Check subscription & plan
-    const { data: userSub } = await supabaseClient
+    const { data: userSubRow } = await supabaseClient
       .from("user_subscriptions")
-      .select("plan_id, memories_used_today")
+      .select("id, plan_id, memories_used_today, current_period_end")
       .eq("user_id", userId)
       .eq("status", "active")
       .maybeSingle();
+    // A plan (or the free trial) whose end date has passed doesn't count
+    const userSub = userSubRow && (!userSubRow.current_period_end || new Date(userSubRow.current_period_end) > new Date()) ? userSubRow : null;
 
     if (!userSub) {
       await supabaseClient.from("social_import_logs").insert({
@@ -385,8 +407,8 @@ serve(async (req) => {
 
     // Increment usage
     await supabaseClient.rpc("increment_memory_usage", {
-      _subscription_id: userSub.plan_id,
-    }).catch(() => {});
+      _subscription_id: userSub.id,
+    });
 
     // Notification
     await supabaseClient.rpc("create_system_notification", {
@@ -394,7 +416,7 @@ serve(async (req) => {
       _type: "social_import",
       _content: `💬 New memory captured from Telegram`,
       _reference_id: memory.id,
-    }).catch(() => {});
+    });
 
     // Confirmation reply
     const mediaEmoji = mediaUrl ? (memoryType === "photo" ? "📷" : memoryType === "video" ? "🎥" : "🎤") : "📝";

@@ -1,14 +1,25 @@
 import { Link } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
 import { useTranslation } from 'react-i18next';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   BookHeart, Users, Calendar, Sparkles, MessageCircle,
   Shield, Globe, Camera, Mic, Video, Heart, ArrowRight,
-  ChevronDown, Star, Zap, Clock, Lock, Smartphone
+  ChevronDown, Star, Zap, Lock, Smartphone, Check
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+interface PublicPlan {
+  id: string;
+  tier: string;
+  name: string;
+  price_monthly: number;
+  price_kes: number | null;
+  daily_memory_limit: number;
+  features: string[];
+}
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
@@ -34,6 +45,32 @@ export default function Index() {
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const [plans, setPlans] = useState<PublicPlan[]>([]);
+  const [livePlatforms, setLivePlatforms] = useState<string[]>([]);
+
+  useEffect(() => {
+    supabase
+      .from('subscription_plans')
+      .select('id, tier, name, price_monthly, price_kes, daily_memory_limit, features')
+      .eq('is_active', true)
+      .order('price_monthly', { ascending: true })
+      .then(({ data }) => {
+        if (data) {
+          setPlans(data.map((p: any) => ({
+            ...p,
+            features: Array.isArray(p.features) ? p.features : JSON.parse(p.features || '[]'),
+          })));
+        }
+      });
+    supabase.rpc('get_active_social_platforms').then(({ data }) => {
+      if (Array.isArray(data)) setLivePlatforms(data.map((p: any) => p.platform));
+    });
+  }, []);
+
+  const importChannels = [
+    { key: 'whatsapp', label: 'WhatsApp', how: 'forward messages to our number' },
+    { key: 'telegram', label: 'Telegram', how: 'send them to our bot' },
+  ];
 
   const captureTypes = [
     { icon: Camera, label: 'Photos', color: 'hsl(var(--primary))' },
@@ -55,8 +92,8 @@ export default function Index() {
     },
     {
       icon: Sparkles,
-      title: 'AI-Powered Insights',
-      desc: 'Automatic mood detection, emotion analysis, and smart categorization. Your memories become searchable and meaningful.',
+      title: 'Moods and Tags',
+      desc: 'Tag each memory with how you felt, then find it again by mood, date or tag. Automatic mood suggestions are on the way.',
     },
     {
       icon: Calendar,
@@ -65,33 +102,20 @@ export default function Index() {
     },
     {
       icon: Smartphone,
-      title: 'Import from Social Media',
-      desc: 'Automatically capture memories from WhatsApp, Telegram, X, TikTok, and Facebook. Just message our number — done.',
+      title: 'Save from WhatsApp',
+      desc: 'Link your WhatsApp or Telegram and forward a message, photo or voice note to save it as a memory. Rolling out now.',
     },
     {
       icon: Lock,
-      title: 'Private & Secure',
-      desc: 'Your memories are encrypted and protected. Set privacy levels, lock memories until a future date, or share publicly.',
+      title: 'Private by Default',
+      desc: 'Only you can see your memories unless you choose to share them. You can also lock a memory until a future date.',
     },
   ];
 
   const howItWorks = [
-    { step: '01', title: 'Sign Up Free', desc: 'Create your account in seconds. No credit card required.', icon: Zap },
+    { step: '01', title: 'Try It Free', desc: 'Create your account in seconds. Your first 7 days are free, no card needed.', icon: Zap },
     { step: '02', title: 'Capture Memories', desc: 'Write, record, snap, or import from your favorite apps.', icon: Heart },
     { step: '03', title: 'Relive & Share', desc: 'Browse your timeline, share with loved ones, or keep them private.', icon: Globe },
-  ];
-
-  const testimonials = [
-    { name: 'Sarah M.', text: '"I never realized how much I was forgetting until Mimemoris showed me my emotional journey over the past year."', rating: 5 },
-    { name: 'James K.', text: '"The WhatsApp integration is genius. I just forward messages and they become beautiful memories."', rating: 5 },
-    { name: 'Amara O.', text: '"My family uses the collaboration feature to build shared memories. It\'s brought us closer together."', rating: 5 },
-  ];
-
-  const stats = [
-    { number: '10K+', label: 'Memories Captured' },
-    { number: '50+', label: 'Countries' },
-    { number: '4.9★', label: 'User Rating' },
-    { number: '99.9%', label: 'Uptime' },
   ];
 
   return (
@@ -110,7 +134,7 @@ export default function Index() {
               <Link to="/auth">{t('login')}</Link>
             </Button>
             <Button asChild size="sm" className="gradient-warm text-primary-foreground shadow-glow">
-              <Link to="/auth">Get Started Free</Link>
+              <Link to="/auth">Try Free for 7 Days</Link>
             </Button>
           </div>
         </div>
@@ -149,7 +173,7 @@ export default function Index() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8"
             >
               <Sparkles className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium text-primary">AI-Powered Memory Keeping</span>
+              <span className="text-sm font-medium text-primary">Free for 7 days, no card needed</span>
             </motion.div>
 
             <motion.h1
@@ -170,9 +194,8 @@ export default function Index() {
               transition={{ delay: 0.4, duration: 0.6 }}
               className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
             >
-              Stop letting precious moments slip away. Capture memories in text, voice, photos, or video — 
-              even import directly from <strong className="text-foreground">WhatsApp, Telegram, X, TikTok</strong> & more. 
-              Let AI help you relive how you truly felt.
+              Stop letting precious moments slip away. Save memories as text, voice notes, photos or video,
+              keep them private or share them with family, and look back on any day whenever you like.
             </motion.p>
 
             <motion.div
@@ -183,7 +206,7 @@ export default function Index() {
             >
               <Button asChild size="lg" className="gradient-warm text-primary-foreground text-lg px-10 h-14 shadow-glow rounded-xl">
                 <Link to="/auth" className="flex items-center gap-2">
-                  Start Capturing Memories
+                  Start Your Free 7 Days
                   <ArrowRight className="w-5 h-5" />
                 </Link>
               </Button>
@@ -225,22 +248,25 @@ export default function Index() {
         </motion.div>
       </section>
 
-      {/* Stats Bar */}
+      {/* Trial strip */}
       <section className="py-8 border-y border-border bg-card/50">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map((stat, i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+            {[
+              { title: '7 days free', label: 'Every feature, from the day you sign up' },
+              { title: 'No card needed', label: 'Pick a plan only if you want to keep adding' },
+              { title: 'Your memories stay', label: 'Everything you saved stays yours to view' },
+            ].map((item, i) => (
               <motion.div
-                key={stat.label}
+                key={item.title}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
                 variants={fadeUp}
                 custom={i}
-                className="text-center"
               >
-                <div className="font-display text-3xl font-bold text-primary">{stat.number}</div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
+                <div className="font-display text-2xl font-bold text-primary">{item.title}</div>
+                <div className="text-sm text-muted-foreground">{item.label}</div>
               </motion.div>
             ))}
           </div>
@@ -264,7 +290,7 @@ export default function Index() {
               <span className="text-gradient">Never Forget Again</span>
             </h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              More than a journal. More than a photo album. Mimemoris is your personal memory vault, powered by AI.
+              More than a journal. More than a photo album. Mimemora is one private place for the moments that matter.
             </p>
           </motion.div>
 
@@ -356,12 +382,12 @@ export default function Index() {
                 <span className="text-gradient">Automatically Saved</span>
               </h2>
               <p className="text-muted-foreground mb-6 leading-relaxed">
-                No copy-pasting. No uploading files. Just save our number on WhatsApp or Telegram, 
-                and forward any message. It instantly becomes a memory in your timeline, 
-                linked to your account automatically.
+                No copy-pasting. No uploading files. Link your account once, then forward a message,
+                photo or voice note to our WhatsApp number or Telegram bot, and it becomes a memory
+                in your timeline.
               </p>
               <ul className="space-y-3 mb-8">
-                {['WhatsApp — Forward messages to our number', 'Telegram — Chat with our bot', 'X, TikTok, Facebook — Coming soon'].map((item, i) => (
+                {importChannels.map((c) => `${c.label}: ${livePlatforms.includes(c.key) ? c.how : 'coming soon'}`).map((item, i) => (
                   <motion.li
                     key={item}
                     initial="hidden"
@@ -404,7 +430,7 @@ export default function Index() {
                       <p className="text-[10px] text-muted-foreground mt-1">7:32 PM</p>
                     </div>
                     <div className="bg-accent/10 rounded-2xl rounded-tl-sm p-3 max-w-[80%]">
-                      <p className="text-xs font-medium text-accent mb-1">Auto-detected mood</p>
+                      <p className="text-xs font-medium text-accent mb-1">Mood</p>
                       <p className="text-sm">😊 Happy • Family • Celebration</p>
                     </div>
                     <div className="bg-success/10 rounded-2xl rounded-tr-sm p-3 max-w-[80%] ml-auto">
@@ -437,21 +463,14 @@ export default function Index() {
                 >
                   <span className="text-xs font-medium">✈️ Telegram</span>
                 </motion.div>
-                <motion.div
-                  className="absolute -left-2 bottom-32 bg-card border border-border rounded-xl px-3 py-2 shadow-soft"
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 3.5, repeat: Infinity }}
-                >
-                  <span className="text-xs font-medium">🎵 TikTok</span>
-                </motion.div>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="py-24 bg-secondary/30">
+      {/* Pricing */}
+      <section id="pricing" className="py-24 bg-secondary/30">
         <div className="container mx-auto px-4">
           <motion.div
             initial="hidden"
@@ -459,38 +478,69 @@ export default function Index() {
             viewport={{ once: true }}
             variants={fadeUp}
             custom={0}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
-            <span className="inline-block px-3 py-1 rounded-full bg-warning/10 text-warning text-sm font-medium mb-4">Loved by Users</span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold">
-              What People Are <span className="text-gradient">Saying</span>
+            <span className="inline-block px-3 py-1 rounded-full bg-warning/10 text-warning text-sm font-medium mb-4">Pricing</span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold mb-4">
+              Free for 7 days, <span className="text-gradient">then pick a plan</span>
             </h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">
+              Every new account gets 7 free days with no card needed. After that, choose a plan to keep
+              adding memories. Everything you saved during the trial stays yours to view.
+            </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {testimonials.map((t, i) => (
-              <motion.div
-                key={t.name}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={i}
-              >
-                <Card className="h-full border-border/50 bg-card/80">
-                  <CardContent className="p-6">
-                    <div className="flex gap-1 mb-4">
-                      {Array.from({ length: t.rating }).map((_, j) => (
-                        <Star key={j} className="w-4 h-4 fill-warning text-warning" />
-                      ))}
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-4 leading-relaxed italic">{t.text}</p>
-                    <p className="font-display font-semibold text-sm">{t.name}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
+          {plans.length > 0 && (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+              {plans.map((plan, i) => {
+                const isTrial = plan.tier === 'free';
+                return (
+                  <motion.div
+                    key={plan.id}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true }}
+                    variants={fadeUp}
+                    custom={i}
+                  >
+                    <Card className={`h-full border-2 ${isTrial ? 'border-primary shadow-glow' : 'border-border/50'} bg-card/80`}>
+                      <CardContent className="p-6 flex flex-col h-full">
+                        <h3 className="font-display text-xl font-semibold mb-2">{plan.name}</h3>
+                        <div className="mb-1">
+                          {isTrial ? (
+                            <span className="text-3xl font-bold">Free</span>
+                          ) : (
+                            <>
+                              <span className="text-3xl font-bold">${plan.price_monthly}</span>
+                              <span className="text-muted-foreground text-sm"> / month</span>
+                            </>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground mb-4">
+                          {isTrial
+                            ? 'For your first 7 days'
+                            : plan.price_kes
+                              ? `or KES ${Number(plan.price_kes).toLocaleString()} / month with M-Pesa`
+                              : `${plan.daily_memory_limit} memories per day`}
+                        </p>
+                        <ul className="space-y-2 mb-6 flex-1">
+                          {plan.features.map((f) => (
+                            <li key={f} className="flex items-start gap-2 text-sm">
+                              <Check className="w-4 h-4 text-success shrink-0 mt-0.5" />
+                              <span>{f}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <Button asChild variant={isTrial ? 'default' : 'outline'} className={isTrial ? 'gradient-warm text-primary-foreground' : ''}>
+                          <Link to="/auth">{isTrial ? 'Start free trial' : 'Start with 7 free days'}</Link>
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -514,17 +564,17 @@ export default function Index() {
               <span className="text-gradient">To Be Remembered</span>
             </h2>
             <p className="text-muted-foreground mb-10 text-lg">
-              Join thousands of people who are preserving their most precious moments. Start free today.
+              Start saving the moments that matter today. Your first 7 days are free.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="gradient-warm text-primary-foreground text-lg px-10 h-14 shadow-glow rounded-xl">
                 <Link to="/auth" className="flex items-center gap-2">
-                  Get Started — It's Free
+                  Start Your Free 7 Days
                   <ArrowRight className="w-5 h-5" />
                 </Link>
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground mt-4">No credit card required • Free plan available forever</p>
+            <p className="text-xs text-muted-foreground mt-4">No card needed for the trial. After 7 days, pick a plan to keep adding memories.</p>
           </motion.div>
         </div>
       </section>

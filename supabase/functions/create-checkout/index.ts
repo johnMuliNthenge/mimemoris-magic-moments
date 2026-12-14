@@ -29,14 +29,31 @@ serve(async (req) => {
     if (!priceId) throw new Error("Price ID is required");
     logStep("Price ID received", { priceId });
 
-    const authHeader = req.headers.get("Authorization")!;
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) throw new Error("Not signed in");
     const token = authHeader.replace("Bearer ", "");
     const { data } = await supabaseClient.auth.getUser(token);
     const user = data.user;
     if (!user?.email) throw new Error("User not authenticated or email not available");
     logStep("User authenticated", { userId: user.id, email: user.email });
 
-    const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
+    // Only allow prices that belong to an active plan
+    const adminClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { persistSession: false } }
+    );
+    const { data: plan } = await adminClient
+      .from("subscription_plans")
+      .select("id")
+      .eq("stripe_price_id", priceId)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (!plan) throw new Error("Unknown plan price");
+
+    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+    if (!stripeKey) throw new Error("Card payments are not set up yet. Please use M-Pesa or try again later.");
+    const stripe = new Stripe(stripeKey, {
       apiVersion: "2025-08-27.basil",
     });
 
@@ -61,6 +78,9 @@ serve(async (req) => {
       cancel_url: `${req.headers.get("origin")}/subscription?canceled=true`,
       metadata: {
         user_id: user.id,
+      },
+      subscription_data: {
+        metadata: { user_id: user.id },
       },
     });
 

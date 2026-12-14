@@ -232,7 +232,7 @@ export function SocialImportSettings() {
                           size="sm"
                           onClick={() =>
                             window.open(
-                              `https://wa.me/${platform.contact_identifier?.replace(/[^0-9]/g, '')}?text=Hi%20Mimemoris!`,
+                              `https://wa.me/${platform.contact_identifier?.replace(/[^0-9]/g, '')}?text=Hi%20Mimemora!`,
                               '_blank'
                             )
                           }

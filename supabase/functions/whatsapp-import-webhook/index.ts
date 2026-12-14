@@ -45,6 +45,19 @@ async function downloadWhatsAppMedia(
   }
 }
 
+async function isValidMetaSignature(body: string, header: string, secret: string): Promise<boolean> {
+  if (!header.startsWith("sha256=")) return false;
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body)));
+  const expected = "sha256=" + Array.from(mac).map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (expected.length !== header.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ header.charCodeAt(i);
+  return diff === 0;
+}
+
 function getExtFromContentType(ct: string): string {
   const map: Record<string, string> = {
     "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
@@ -90,8 +103,25 @@ serve(async (req) => {
       }
     }
 
-    // Handle incoming messages (POST)
-    const body = await req.json();
+    // Handle incoming messages (POST). Only accept requests signed by Meta
+    // with the app secret (X-Hub-Signature-256); reject everything else.
+    const rawBody = await req.text();
+    const { data: sigConfig } = await supabaseClient
+      .from("social_import_config")
+      .select("config")
+      .eq("platform", "whatsapp")
+      .single();
+    const appSecret: string = sigConfig?.config?.app_secret || "";
+    if (!appSecret) {
+      logStep("Rejected: WhatsApp app secret is not configured");
+      return new Response("Webhook not configured", { status: 403 });
+    }
+    const signature = req.headers.get("x-hub-signature-256") || "";
+    if (!(await isValidMetaSignature(rawBody, signature, appSecret))) {
+      logStep("Rejected: bad signature");
+      return new Response("Invalid signature", { status: 403 });
+    }
+    const body = JSON.parse(rawBody);
     logStep("Received webhook payload", { entry: body?.entry?.length });
 
     if (!body.entry || !body.entry.length) {
@@ -171,12 +201,14 @@ serve(async (req) => {
           }
 
           // Check subscription & plan
-          const { data: userSub } = await supabaseClient
+          const { data: userSubRow } = await supabaseClient
             .from("user_subscriptions")
-            .select("plan_id, memories_used_today")
+            .select("id, plan_id, memories_used_today, current_period_end")
             .eq("user_id", userId)
             .eq("status", "active")
             .maybeSingle();
+          // A plan (or the free trial) whose end date has passed doesn't count
+          const userSub = userSubRow && (!userSubRow.current_period_end || new Date(userSubRow.current_period_end) > new Date()) ? userSubRow : null;
 
           if (!userSub) {
             logStep("No active subscription", { userId });
@@ -348,8 +380,8 @@ serve(async (req) => {
 
           // Increment daily usage
           await supabaseClient.rpc("increment_memory_usage", {
-            _subscription_id: userSub.plan_id,
-          }).catch(() => {});
+            _subscription_id: userSub.id,
+          });
 
           // Create notification
           await supabaseClient.rpc("create_system_notification", {
@@ -357,7 +389,7 @@ serve(async (req) => {
             _type: "social_import",
             _content: `📱 New memory captured from WhatsApp${contactName ? ` (${contactName})` : ""}`,
             _reference_id: memory.id,
-          }).catch(() => {});
+          });
 
           logStep("Memory created", { memoryId: memory.id, userId, hasMedia: !!mediaUrl });
         }

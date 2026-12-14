@@ -819,6 +819,8 @@ export type Database = {
         Row: {
           amount: number
           checkout_request_id: string | null
+          coupon_id: string | null
+          paid_amount: number | null
           created_at: string
           id: string
           merchant_request_id: string | null
@@ -834,6 +836,8 @@ export type Database = {
         Insert: {
           amount: number
           checkout_request_id?: string | null
+          coupon_id?: string | null
+          paid_amount?: number | null
           created_at?: string
           id?: string
           merchant_request_id?: string | null
@@ -849,6 +853,8 @@ export type Database = {
         Update: {
           amount?: number
           checkout_request_id?: string | null
+          coupon_id?: string | null
+          paid_amount?: number | null
           created_at?: string
           id?: string
           merchant_request_id?: string | null
@@ -1166,6 +1172,7 @@ export type Database = {
           languages_limited: boolean | null
           name: string
           price_monthly: number
+          price_kes: number | null
           stripe_price_id: string | null
           stripe_product_id: string | null
           tier: Database["public"]["Enums"]["subscription_tier"]
@@ -1180,6 +1187,7 @@ export type Database = {
           languages_limited?: boolean | null
           name: string
           price_monthly: number
+          price_kes?: number | null
           stripe_price_id?: string | null
           stripe_product_id?: string | null
           tier: Database["public"]["Enums"]["subscription_tier"]
@@ -1194,6 +1202,7 @@ export type Database = {
           languages_limited?: boolean | null
           name?: string
           price_monthly?: number
+          price_kes?: number | null
           stripe_price_id?: string | null
           stripe_product_id?: string | null
           tier?: Database["public"]["Enums"]["subscription_tier"]
@@ -1257,6 +1266,9 @@ export type Database = {
           id: string
           last_memory_date: string | null
           memories_used_today: number | null
+          payment_provider: string | null
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
           plan_id: string
           status: string | null
           updated_at: string
@@ -1269,6 +1281,9 @@ export type Database = {
           id?: string
           last_memory_date?: string | null
           memories_used_today?: number | null
+          payment_provider?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
           plan_id: string
           status?: string | null
           updated_at?: string
@@ -1281,6 +1296,9 @@ export type Database = {
           id?: string
           last_memory_date?: string | null
           memories_used_today?: number | null
+          payment_provider?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
           plan_id?: string
           status?: string | null
           updated_at?: string
@@ -1544,7 +1562,7 @@ export type Database = {
     Enums: {
       app_role: "admin" | "user"
       memory_type: "text" | "audio" | "video" | "photo"
-      subscription_tier: "basic" | "standard" | "premium"
+      subscription_tier: "free" | "basic" | "standard" | "premium"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1674,7 +1692,7 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "user"],
       memory_type: ["text", "audio", "video", "photo"],
-      subscription_tier: ["basic", "standard", "premium"],
+      subscription_tier: ["free", "basic", "standard", "premium"],
     },
   },
 } as const

@@ -164,11 +164,13 @@ export function AdminSocialImport() {
           { key: 'phone_number_id', label: 'Phone Number ID', type: 'text' },
           { key: 'access_token', label: 'Access Token', type: 'password' },
           { key: 'verify_token', label: 'Verify Token', type: 'text' },
+          { key: 'app_secret', label: 'App Secret (required: used to check messages really come from Meta)', type: 'password' },
         ];
       case 'telegram':
         return [
           { key: 'bot_token', label: 'Bot Token', type: 'password' },
           { key: 'bot_username', label: 'Bot Username', type: 'text' },
+          { key: 'webhook_secret', label: 'Webhook Secret (required: pass the same value as secret_token in setWebhook)', type: 'password' },
         ];
       case 'x':
         return [
@@ -255,7 +257,7 @@ export function AdminSocialImport() {
                                 contact_identifier: e.target.value,
                               })
                             }
-                            placeholder="e.g., +254700000000 or @mimemoris_bot"
+                            placeholder="e.g., +254700000000 or @mimemora_bot"
                           />
                         </div>
                         {getConfigFields(platform.platform).map((field) => (

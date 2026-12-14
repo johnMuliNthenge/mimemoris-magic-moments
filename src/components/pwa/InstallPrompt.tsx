@@ -62,7 +62,7 @@ export function InstallPrompt() {
                 <Smartphone className="w-6 h-6 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-sm">Install Mimemoris</h3>
+                <h3 className="font-semibold text-sm">Install Mimemora</h3>
                 <p className="text-xs text-muted-foreground mt-1">
                   Add to your home screen for offline access and a native app experience.
                 </p>

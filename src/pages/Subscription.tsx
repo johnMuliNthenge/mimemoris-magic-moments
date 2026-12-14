@@ -25,7 +25,17 @@ export default function SubscriptionPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
-  const { plans, loading: plansLoading, refetch: refetchSubscription } = useSubscription();
+  const {
+    plans: allPlans,
+    subscription,
+    loading: plansLoading,
+    refetch: refetchSubscription,
+    isPlanActive,
+    isOnTrial,
+    trialDaysLeft,
+  } = useSubscription();
+  // The 7-day trial is given at sign-up; only paid plans can be bought here
+  const plans = allPlans.filter((p) => p.tier !== 'free');
   const { 
     stripeSubscription, 
     loading: stripeLoading, 
@@ -119,6 +129,12 @@ export default function SubscriptionPage() {
     return Math.round(discounted * 100) / 100;
   };
 
+  const mpesaAmountFor = (plan: SubscriptionPlan | null) => {
+    if (!plan?.price_kes) return null;
+    const discount = appliedCoupon?.discount_percentage ?? 0;
+    return Math.ceil(Number(plan.price_kes) * (1 - discount / 100));
+  };
+
   const handleMpesaPayment = async () => {
     if (!selectedPlan || !mpesaPhone || !user) return;
 
@@ -134,7 +150,7 @@ export default function SubscriptionPage() {
         body: {
           phone_number: phoneClean,
           plan_id: selectedPlan.id,
-          amount: selectedPlan.price_monthly,
+          coupon_code: appliedCoupon?.code,
         },
       });
 
@@ -165,16 +181,8 @@ export default function SubscriptionPage() {
             setMpesaPolling(false);
             setShowMpesaDialog(false);
             setMpesaPhone('');
-            // Redeem coupon if applied
-            if (appliedCoupon && selectedPlan) {
-              await supabase.rpc('redeem_coupon', {
-                _coupon_id: appliedCoupon.coupon_id,
-                _plan_id: selectedPlan.id,
-                _original_price: selectedPlan.price_monthly,
-                _payment_method: 'mpesa',
-              });
-              removeCoupon();
-            }
+            // The coupon use is recorded by the server when the payment is confirmed
+            if (appliedCoupon) removeCoupon();
             toast({ title: '🎉 Payment Successful!', description: 'Your subscription has been activated.' });
             refetchSubscription();
             checkSubscription();
@@ -213,18 +221,14 @@ export default function SubscriptionPage() {
       }
       try {
         setProcessingMethod('stripe');
+        if (appliedCoupon) {
+          toast({
+            title: 'Coupon not used for card payments',
+            description: 'Coupons work with M-Pesa for now. Card checkout will charge the full price.',
+          });
+        }
         const url = await createCheckout(selectedPlan.stripe_price_id);
         if (url) {
-          // Redeem coupon before redirecting to Stripe
-          if (appliedCoupon) {
-            await supabase.rpc('redeem_coupon', {
-              _coupon_id: appliedCoupon.coupon_id,
-              _plan_id: selectedPlan.id,
-              _original_price: selectedPlan.price_monthly,
-              _payment_method: 'stripe',
-            });
-            removeCoupon();
-          }
           window.open(url, '_blank');
         }
         setShowPaymentDialog(false);
@@ -236,6 +240,14 @@ export default function SubscriptionPage() {
     } else if (method === 'paypal') {
       toast({ title: 'PayPal', description: 'PayPal checkout coming soon. Please use another payment method.' });
     } else if (method === 'mpesa') {
+      if (!selectedPlan.price_kes) {
+        toast({
+          variant: 'destructive',
+          title: 'M-Pesa not available yet',
+          description: 'The M-Pesa price for this plan has not been set. Please try again later.',
+        });
+        return;
+      }
       setShowPaymentDialog(false);
       setShowMpesaDialog(true);
     }
@@ -279,6 +291,27 @@ export default function SubscriptionPage() {
             Select the perfect plan for capturing your memories
           </p>
         </motion.div>
+
+        {subscription && isOnTrial() && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="max-w-xl mx-auto text-center p-4 rounded-xl border border-primary/30 bg-primary/5"
+          >
+            {isPlanActive() ? (
+              <p className="text-sm">
+                <span className="font-semibold">You're on the 7-day free trial.</span>{' '}
+                {trialDaysLeft()} {trialDaysLeft() === 1 ? 'day' : 'days'} left. Pick a plan any time to keep adding
+                memories after it ends. Everything you save stays yours.
+              </p>
+            ) : (
+              <p className="text-sm">
+                <span className="font-semibold">Your 7-day free trial has ended.</span>{' '}
+                Pick a plan to keep adding memories. Everything you saved is still here.
+              </p>
+            )}
+          </motion.div>
+        )}
 
         {stripeSubscription?.subscribed && (
           <motion.div
@@ -351,7 +384,8 @@ export default function SubscriptionPage() {
         <div className="grid md:grid-cols-3 gap-6">
           {plans.map((plan, index) => {
             const tier = plan.tier as StripeTier;
-            const isCurrentPlan = stripeSubscription?.tier === tier;
+            const isCurrentPlan =
+              (subscription?.plan_id === plan.id && isPlanActive()) || stripeSubscription?.tier === tier;
             const isPremium = plan.tier === 'premium';
 
             return (
@@ -399,6 +433,7 @@ export default function SubscriptionPage() {
                     </div>
                     <CardDescription className={cn(isPremium && "text-collab-foreground/80")}>
                       {plan.daily_memory_limit} memories per day
+                      {plan.price_kes ? ` · or KES ${Number(plan.price_kes).toLocaleString()}/month with M-Pesa` : ''}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -422,7 +457,7 @@ export default function SubscriptionPage() {
                     >
                       {isCurrentPlan ? (
                         'Current Plan'
-                      ) : stripeSubscription?.subscribed ? (
+                      ) : stripeSubscription?.subscribed || (subscription && isPlanActive() && !isOnTrial()) ? (
                         'Change Plan'
                       ) : (
                         'Subscribe Now'
@@ -474,7 +509,7 @@ export default function SubscriptionPage() {
               </DialogTitle>
               <DialogDescription>
                 {selectedPlan && (
-                  <>Subscribe to <span className="font-semibold text-foreground">{selectedPlan.name}</span> for <span className="font-semibold text-foreground">KES {selectedPlan.price_monthly}/month</span></>
+                  <>Subscribe to <span className="font-semibold text-foreground">{selectedPlan.name}</span> for <span className="font-semibold text-foreground">KES {mpesaAmountFor(selectedPlan)?.toLocaleString()} for 1 month</span></>
                 )}
               </DialogDescription>
             </DialogHeader>

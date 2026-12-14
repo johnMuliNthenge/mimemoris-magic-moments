@@ -31,9 +31,10 @@ import { cn } from '@/lib/utils';
 
 interface SubscriptionPlan {
   id: string;
-  tier: 'basic' | 'standard' | 'premium';
+  tier: 'free' | 'basic' | 'standard' | 'premium';
   name: string;
   price_monthly: number;
+  price_kes?: number | null;
   daily_memory_limit: number;
   languages_limited: boolean;
   features: string[];
@@ -123,11 +124,14 @@ export function AdminPlans() {
           title: 'Stripe Price Updated',
           description: 'New price has been synced with Stripe.',
         });
-      } else {
-        // Only update non-price fields in database
+      }
+      {
+        // Update the other fields, including the M-Pesa (KES) price
+        const kes = editingPlan.price_kes;
         const { error } = await supabase
           .from('subscription_plans')
           .update({
+            price_kes: kes && kes > 0 ? kes : null,
             name: editingPlan.name,
             daily_memory_limit: editingPlan.daily_memory_limit,
             languages_limited: editingPlan.languages_limited,
@@ -255,6 +259,11 @@ export function AdminPlans() {
                       )}>
                         <span className="text-3xl font-bold">${plan.price_monthly}</span>
                         <span className="text-muted-foreground">/month</span>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          {plan.tier === 'free'
+                            ? '7-day free trial for new users'
+                            : plan.price_kes ? `M-Pesa: KES ${Number(plan.price_kes).toLocaleString()}/month` : 'M-Pesa price not set'}
+                        </div>
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -324,6 +333,20 @@ export function AdminPlans() {
                     onChange={(e) => setEditingPlan({ 
                       ...editingPlan, 
                       price_monthly: parseFloat(e.target.value) 
+                    })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="price_kes">M-Pesa price (KES/month)</Label>
+                  <Input
+                    id="price_kes"
+                    type="number"
+                    step="1"
+                    placeholder="Not set: M-Pesa off for this plan"
+                    value={editingPlan.price_kes ?? ''}
+                    onChange={(e) => setEditingPlan({
+                      ...editingPlan,
+                      price_kes: e.target.value === '' ? null : parseFloat(e.target.value)
                     })}
                   />
                 </div>

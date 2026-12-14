@@ -146,7 +146,7 @@ export function PublicFeed() {
   };
 
   const handleShare = async (memory: any) => {
-    const shareUrl = `https://mimemora.lovable.app/friends`;
+    const shareUrl = `${window.location.origin}/friends`;
     const shareText = memory.content
       ? `${memory.user_profile?.full_name || 'Someone'} shared: "${memory.content.slice(0, 100)}${memory.content.length > 100 ? '...' : ''}"`
       : `Check out this memory on Mimemora!`;

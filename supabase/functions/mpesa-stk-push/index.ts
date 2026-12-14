@@ -36,12 +36,47 @@ serve(async (req) => {
     if (!user) throw new Error("User not authenticated");
     logStep("User authenticated", { userId: user.id });
 
-    // Parse request body
-    const { phone_number, plan_id, amount } = await req.json();
-    if (!phone_number || !plan_id || !amount) {
-      throw new Error("Missing required fields: phone_number, plan_id, amount");
+    // Parse request body. The amount is never taken from the client:
+    // it comes from the plan's KES price in the database, less any valid coupon.
+    const { phone_number, plan_id, coupon_code } = await req.json();
+    if (!phone_number || !plan_id) {
+      throw new Error("Missing required fields: phone_number, plan_id");
     }
-    logStep("Request parsed", { phone_number, plan_id, amount });
+
+    const { data: plan, error: planError } = await supabase
+      .from("subscription_plans")
+      .select("id, name, price_kes, is_active")
+      .eq("id", plan_id)
+      .maybeSingle();
+    if (planError || !plan || !plan.is_active) throw new Error("Plan not found");
+    const priceKes = Number(plan.price_kes);
+    if (!plan.price_kes || !Number.isFinite(priceKes) || priceKes <= 0) {
+      throw new Error("M-Pesa price for this plan is not set yet. Please choose another payment method.");
+    }
+
+    let couponId: string | null = null;
+    let discount = 0;
+    if (coupon_code && typeof coupon_code === "string") {
+      const today = new Date().toISOString().split("T")[0];
+      const { data: coupon } = await supabase
+        .from("coupons")
+        .select("id, discount_percentage, max_uses, times_used")
+        // Exact, case-insensitive match: escape LIKE wildcards in the user's input
+        .ilike("code", coupon_code.trim().replace(/[\\%_]/g, (c) => "\\" + c))
+        .eq("is_active", true)
+        .lte("start_date", today)
+        .gte("end_date", today)
+        .maybeSingle();
+      if (!coupon) throw new Error("Invalid or expired coupon code");
+      if (coupon.max_uses !== null && coupon.times_used >= coupon.max_uses) {
+        throw new Error("Coupon has reached its usage limit");
+      }
+      couponId = coupon.id;
+      discount = coupon.discount_percentage;
+    }
+    const amount = Math.ceil(priceKes * (1 - discount / 100));
+    if (amount < 1) throw new Error("Amount after discount is too low for M-Pesa");
+    logStep("Request parsed", { phone_number, plan_id, amount, couponId });
 
     // Format phone number (ensure 254 prefix)
     let formattedPhone = phone_number.replace(/\s+/g, "").replace(/^0/, "254").replace(/^\+/, "");
@@ -105,12 +140,12 @@ serve(async (req) => {
       Password: password,
       Timestamp: timestamp,
       TransactionType: "CustomerPayBillOnline",
-      Amount: Math.ceil(amount),
+      Amount: amount,
       PartyA: formattedPhone,
       PartyB: mpesaConfig.shortcode,
       PhoneNumber: formattedPhone,
       CallBackURL: callbackUrl,
-      AccountReference: `Mimemoris-${plan_id.slice(0, 8)}`,
+      AccountReference: `Mimemora-${plan_id.slice(0, 8)}`,
       TransactionDesc: "Subscription Payment",
     };
 
@@ -141,6 +176,7 @@ serve(async (req) => {
       plan_id,
       phone_number: formattedPhone,
       amount,
+      coupon_id: couponId,
       checkout_request_id: stkData.CheckoutRequestID,
       merchant_request_id: stkData.MerchantRequestID,
       status: "pending",
@@ -148,12 +184,14 @@ serve(async (req) => {
 
     if (insertError) {
       logStep("Insert error", insertError);
+      throw new Error("Could not record the payment request. Please try again.");
     }
 
     return new Response(
       JSON.stringify({
         success: true,
         checkout_request_id: stkData.CheckoutRequestID,
+        amount,
         message: "STK Push sent. Check your phone to complete payment.",
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }

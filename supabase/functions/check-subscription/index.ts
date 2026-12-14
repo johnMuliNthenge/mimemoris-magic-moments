@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { syncStripeSubscription } from "../_shared/stripe-sync.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,7 +35,14 @@ serve(async (req) => {
     logStep("Function started");
 
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-    if (!stripeKey) throw new Error("STRIPE_SECRET_KEY is not set");
+    if (!stripeKey) {
+      // Card payments not set up yet: report "not subscribed" instead of failing
+      logStep("STRIPE_SECRET_KEY not set, skipping Stripe check");
+      return new Response(JSON.stringify({ subscribed: false, stripe_configured: false }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      });
+    }
     logStep("Stripe key verified");
 
     const authHeader = req.headers.get("Authorization");
@@ -91,6 +99,9 @@ serve(async (req) => {
       priceId = subscription.items.data[0]?.price?.id || null;
       tier = productId ? (PRODUCT_TIER_MAP[productId] || null) : null;
       logStep("Determined subscription tier", { productId, tier, priceId });
+
+      // Make sure the database reflects what the customer paid for
+      await syncStripeSubscription(supabaseClient, user.id, subscription, logStep);
     } else {
       logStep("No active subscription found");
     }
