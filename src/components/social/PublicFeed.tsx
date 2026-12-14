@@ -37,6 +37,7 @@ import { CreatePost } from './CreatePost';
 import { MediaPlayer } from './MediaPlayer';
 import { validateSafeInput } from '@/lib/security';
 import { useToast } from '@/hooks/use-toast';
+import { APP_NAME } from '@/config/brand';
 
 export function PublicFeed() {
   const { t } = useTranslation();
@@ -149,7 +150,7 @@ export function PublicFeed() {
     const shareUrl = `${window.location.origin}/friends`;
     const shareText = memory.content
       ? `${memory.user_profile?.full_name || 'Someone'} shared: "${memory.content.slice(0, 100)}${memory.content.length > 100 ? '...' : ''}"`
-      : `Check out this memory on Mimemora!`;
+      : `Check out this memory on ${APP_NAME}!`;
 
     const copyFallback = async () => {
       try {
@@ -172,7 +173,7 @@ export function PublicFeed() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Mimemora',
+          title: APP_NAME,
           text: shareText,
           url: shareUrl,
         });

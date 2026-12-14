@@ -11,11 +11,13 @@ import {
   Menu,
   X,
   LogOut,
-  Shield
+  Shield,
+  TrendingUp
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
+import { APP_NAME } from '@/config/brand';
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -32,6 +34,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     { path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
     { path: '/admin/users', icon: Users, label: t('manage_users') },
     { path: '/admin/plans', icon: CreditCard, label: t('manage_plans') },
+    { path: '/admin/growth', icon: TrendingUp, label: 'Growth' },
     { path: '/admin/settings', icon: Settings, label: 'Settings' },
   ];
 
@@ -60,7 +63,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <span className="font-display text-lg font-bold text-foreground">
                   Admin Panel
                 </span>
-                <p className="text-xs text-muted-foreground">Mimemora</p>
+                <p className="text-xs text-muted-foreground">{APP_NAME}</p>
               </div>
             </Link>
           </div>

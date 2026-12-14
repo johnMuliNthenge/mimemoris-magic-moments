@@ -1,6 +1,8 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { getAttribution, clearAttribution } from '@/lib/attribution';
+import i18n from '@/lib/i18n';
 
 interface AuthContextType {
   user: User | null;
@@ -73,9 +75,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         emailRedirectTo: redirectUrl,
         data: {
           full_name: fullName,
+          language: (i18n.language || 'en').slice(0, 2),
+          ...getAttribution(),
         },
       },
     });
+    if (!error) clearAttribution();
 
     return { error: error as Error | null };
   };

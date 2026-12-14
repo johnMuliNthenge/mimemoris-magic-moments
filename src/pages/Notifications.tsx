@@ -39,6 +39,8 @@ const NOTIFICATION_TYPES: Record<string, { icon: typeof Heart; label: string; co
   friend_accepted: { icon: UserPlus, label: 'Friends', color: 'text-success' },
   like: { icon: Heart, label: 'Likes', color: 'text-destructive' },
   comment: { icon: MessageCircle, label: 'Comments', color: 'text-primary' },
+  memory_prompt: { icon: Bell, label: 'Memory ideas', color: 'text-primary' },
+  referral_reward: { icon: UserPlus, label: 'Invites', color: 'text-success' },
 };
 
 function getNotificationType(type: string) {
@@ -66,6 +68,10 @@ export default function NotificationsPage() {
       navigate('/friends');
     } else if (notification.type === 'friend_request' || notification.type === 'friend_accepted') {
       navigate('/friends');
+    } else if (notification.type === 'memory_prompt') {
+      navigate('/memories/new');
+    } else if (notification.type === 'referral_reward') {
+      navigate('/subscription');
     }
   };
 

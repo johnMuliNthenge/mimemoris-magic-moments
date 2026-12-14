@@ -23,6 +23,7 @@ import { validateSafeInput } from '@/lib/security';
 import { formatFileSize } from '@/lib/media-utils';
 import { cn } from '@/lib/utils';
 import { MediaPlayer } from './MediaPlayer';
+import { APP_NAME } from '@/config/brand';
 
 export function WhatupFeed() {
   const { user } = useAuth();
@@ -187,11 +188,11 @@ export function WhatupFeed() {
 
   const handleShare = async (post: any) => {
     const shareUrl = `${window.location.origin}/friends`;
-    const shareText = post.caption || 'Check out this Trending video on Mimemora!';
+    const shareText = post.caption || `Check out this Trending video on ${APP_NAME}!`;
 
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Mimemora Trending', text: shareText, url: shareUrl });
+        await navigator.share({ title: `${APP_NAME} Trending`, text: shareText, url: shareUrl });
       } catch (err: any) {
         if (err.name !== 'AbortError') {
           await navigator.clipboard.writeText(shareUrl);
