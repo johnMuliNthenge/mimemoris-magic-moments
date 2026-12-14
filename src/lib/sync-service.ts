@@ -133,7 +133,7 @@ async function syncOneMemory(
     return true;
   } catch (err: any) {
     console.error('[Sync] Failed for memory:', memory.id, err);
-    await updateMemorySyncStatus(memory.id, 'failed', err.message);
+    await updateMemorySyncStatus(memory.id, 'failed', String(err?.message || '').replace(/^.*MEMORY_(PLAN_INACTIVE|DAILY_LIMIT):\s*/, ''));
     return false;
   }
 }
